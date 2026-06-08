@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Best Friend Day!</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0b0f19;
+            overflow-x: hidden;
+        }
+        .handwritten {
+            font-family: 'Caveat', cursive;
+        }
+        /* Custom Keyframe Animations */
+        @keyframes scan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .scanner-line {
+            animation: scan 2s linear infinite;
+        }
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .polaroid-float {
+            animation: float-slow 4s ease-in-out infinite;
+        }
+        @keyframes particle-drift {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+        }
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particle-drift 3s linear infinite;
+        }
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-white selection:bg-pink-500 selection:text-white">
+
+    <div id="intro-overlay" class="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-4 transition-all duration-1000">
+        <div id="scan-stage" class="text-center space-y-6">
+            <div class="relative w-24 h-24 mx-auto border-4 border-cyan-500 rounded-full flex items-center justify-center overflow-hidden">
+                <i class="fa-solid fa-user-secret text-4xl text-cyan-400"></i>
+                <div class="scanner-line absolute top-0 left-0 right-0 h-1 bg-cyan-400 shadow-[0_0_15px_#22d3ee]"></div>
+            </div>
+            <h2 class="text-2xl font-bold tracking-widest text-cyan-400 animate-pulse">SCANNING BEST FRIEND...</h2>
+            
+            <div id="ai-stats" class="hidden text-left glass p-6 rounded-2xl space-y-3 min-w-[280px] font-mono border border-cyan-500/30 shadow-[0_0_30px_rgba(34,211,238,0.1)]">
+                <p><span class="text-gray-400">Name:</span> <span class="text-white font-bold">Classified</span></p>
+                <p><span class="text-gray-400">Noob Level:</span> <span class="text-red-400 font-bold">99%</span></p>
+                <p><span class="text-gray-400">Pagol Energy:</span> <span class="text-yellow-400 font-bold">100%</span></p>
+                <p><span class="text-gray-400">Goru Cert:</span> <span class="text-green-400 font-bold">Approved ✓</span></p>
+                <div class="h-[1px] bg-gray-700 my-2"></div>
+                <p class="text-center text-pink-400 font-bold animate-bounce mt-2">STATUS: LEGENDARY</p>
+            </div>
+        </div>
+
+        <div id="reveal-stage" class="hidden fixed inset-0 bg-black flex flex-col items-center justify-center p-4">
+            <div class="absolute inset-0 bg-cover bg-center opacity-30 scale-110 blur-md transition-transform duration-[4000ms]" id="dramatic-bg" style="background-image: url('https://i.ibb.co.com/chLWxvMG/IMG-9772.jpg');"></div>
+            <div class="relative z-10 text-center max-w-lg space-y-6">
+                <div class="text-red-500 text-5xl font-black tracking-widest animate-pulse mb-2">WARNING ⚠️</div>
+                <p id="warning-text-1" class="text-xl md:text-2xl font-semibold opacity-0 transition-opacity duration-700">The person you are about to celebrate...</p>
+                <p id="warning-text-2" class="text-2xl md:text-3xl font-black text-yellow-400 opacity-0 transition-opacity duration-700">...is an internationally recognized Noob.</p>
+                
+                <div id="dramatic-photo-wrapper" class="opacity-0 scale-50 transition-all duration-1000 ease-out my-6 rounded-3xl overflow-hidden border-4 border-red-500 shadow-2xl max-h-[40vh] inline-block">
+                    <img src="https://i.ibb.co.com/chLWxvMG/IMG-9772.jpg" alt="Legendary Goru" class="object-cover h-full max-h-[40vh]">
+                </div>
+
+                <h1 id="celebrate-text" class="text-4xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500 hidden scale-70 transition-transform duration-700">
+                    Happy Best Friend Day ❤️
+                </h1>
+            </div>
+        </div>
+    </div>
+
+
+    <header class="relative min-h-screen flex items-center justify-center overflow-hidden py-20">
+        <div class="absolute inset-0 bg-cover bg-center opacity-15 scale-105 pointer-events-none fixed-bg transition-transform duration-300" style="background-image: url('https://i.ibb.co.com/chLWxvMG/IMG-9772.jpg');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0b0f19]/80 via-[#0b0f19]/90 to-[#0b0f19]"></div>
+
+        <div id="spotlight" class="absolute w-[400px] h-[400px] bg-white/10 rounded-full blur-[100px] pointer-events-none mix-blend-screen opacity-0 transition-opacity duration-500 hidden md:block"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl space-y-8">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-pink-500/30 text-pink-400 text-sm font-semibold tracking-wider uppercase animate-pulse">
+                <i class="fa-solid fa-heart text-xs"></i> Official Archive Entry
+            </div>
+            <h2 class="text-5xl md:text-8xl font-black tracking-tight leading-none">
+                My Absolute <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-500 to-purple-500">Favorite Human.</span>
+            </h2>
+            <p class="text-lg md:text-xl text-gray-400 max-w-xl mx-auto">
+                Welcome to the digital monument dedicated to 100% certified crackhead behavior and legendary friendship. Scroll down if you dare.
+            </p>
+            <div class="pt-4 animate-bounce">
+                <a href="#gallery" class="glass inline-flex items-center justify-center w-12 h-12 rounded-full border-white/20 hover:border-pink-500 transition-colors">
+                    <i class="fa-solid fa-arrow-down text-lg"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+
+    <section id="gallery" class="relative py-32 px-4 max-w-6xl mx-auto min-h-screen flex flex-col justify-center">
+        <div class="text-center mb-20 space-y-4">
+            <h3 class="text-4xl md:text-5xl font-extrabold tracking-tight">The Friendship Archive</h3>
+            <p class="text-gray-400 max-w-md mx-auto">Unlocking pure, unadulterated evidence of our joint brain cell deployment.</p>
+        </div>
+
+        <div class="relative min-h-[500px] flex items-center justify-center" id="polaroid-container">
+            </div>
+    </section>
+
+
+    <div id="surprise-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-500 transform scale-95">
+        <div class="glass max-w-md w-full rounded-3xl p-6 border border-red-500/40 text-center space-y-6 shadow-[0_0_50px_rgba(239,68,68,0.3)]">
+            <div class="bg-red-500 text-black font-black uppercase text-sm tracking-widest py-1 px-4 rounded-full inline-block animate-pulse">
+                🚨 Breaking News 🚨
+            </div>
+            <h4 class="text-2xl font-extrabold text-white">A rare Pagol specimen has been spotted in your vicinity!</h4>
+            
+            <div class="relative rounded-2xl overflow-hidden border-2 border-red-500 shadow-lg group">
+                <img src="https://i.ibb.co.com/chLWxvMG/IMG-9772.jpg" alt="Pagol Specimen" class="w-full h-64 object-cover">
+                <div class="absolute inset-0 shadow-[inset_0_0_30px_rgba(239,68,68,0.8)] animate-pulse"></div>
+            </div>
+
+            <p class="text-gray-300 text-sm">
+                Scientists confirm the specimen has a 99.9% vulnerability to acting like a absolute Goru. Proceed with caution.
+            </p>
+            
+            <button id="close-surprise" class="w-full bg-gradient-to-r from-red-500 to-pink-600 text-white font-bold py-3 rounded-xl shadow-lg shadow-red-500/20 hover:opacity-90 transition-opacity active:scale-95 transform">
+                Continue Anyway
+            </button>
+        </div>
+    </div>
+
+
+    <section class="relative min-h-screen flex flex-col items-center justify-center py-20 px-4 overflow-hidden border-t border-white/5">
+        <div class="absolute inset-0 pointer-events-none" id="ending-particles"></div>
+        
+        <div class="relative z-10 text-center max-w-2xl space-y-8 flex flex-col items-center">
+            
+            <div class="w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-pink-500 shadow-2xl relative group transition-transform duration-[10000ms] scale-100 hover:scale-110" id="final-photo-container">
+                <img src="https://i.ibb.co.com/chLWxvMG/IMG-9772.jpg" alt="Final Noob Show" class="w-full h-full object-cover">
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block px-3 py-1 text-xs font-mono tracking-widest uppercase bg-white/10 rounded-md text-gray-300">
+                    Professional Noob
+                </span>
+                <h2 class="text-4xl md:text-6xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-red-400 to-yellow-400">
+                    ❤️ Happy Best Friend Day ❤️
+                </h2>
+                <p class="handwritten text-3xl md:text-4xl text-pink-300 pt-2">
+                    To My Favorite Noob, Pagol & Goru
+                </p>
+            </div>
+
+            <p class="text-gray-400 max-w-md mx-auto text-sm md:text-base">
+                Thanks for making life 100x less boring, always backing up my questionable decisions, and providing premium content for the blackmail folder. You are irreplaceable.
+            </p>
+
+            <button id="replay-btn" class="mt-4 flex items-center gap-2 bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 hover:from-pink-600 hover:to-cyan-600 font-bold px-8 py-4 rounded-full shadow-xl shadow-pink-500/20 transition-all hover:scale-105 active:scale-98 group">
+                <i class="fa-solid fa-rotate-right group-hover:rotate-180 transition-transform duration-500"></i> 
+                Replay Our Friendship Story
+            </button>
+        </div>
+    </header>
+
+
+    <script>
+        // --- DATA OBJECTS ---
+        const memories = [
+            "https://i.ibb.co.com/3VjgBrd/1.png",
+            "https://i.ibb.co.com/F4m9TvZc/6.png",
+            "https://i.ibb.co.com/ymxwp4Hv/2.png",
+            "https://i.ibb.co.com/yn3psVZ7/4.png",
+            "https://i.ibb.co.com/xKZnfb7y/3.png"
+        ];
+
+        const captions = [
+            "Another day of Noob activities.",
+            "Evidence collected successfully.",
+            "Pagol detected.",
+            "Core memory unlocked.",
+            "Friendship archive entry.",
+            "One of the many unforgettable moments."
+        ];
+
+        // --- INTRO OVERLAY ENGINE ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Disable scrolling during intro sequence
+            document.body.style.overflow = 'hidden';
+
+            // Step 1: Scanning to Stats loading
+            setTimeout(() => {
+                document.getElementById('ai-stats').classList.remove('hidden');
+                document.getElementById('ai-stats').classList.add('animate-fade-in');
+            }, 1200);
+
+            // Step 2: Transition to dramatic screen reveal
+            setTimeout(() => {
+                document.getElementById('scan-stage').classList.add('hidden');
+                const revealStage = document.getElementById('reveal-stage');
+                revealStage.classList.remove('hidden');
+                
+                // Triggers cinematic background scaling
+                document.getElementById('dramatic-bg').classList.remove('scale-110');
+                document.getElementById('dramatic-bg').classList.add('scale-100');
+            }, 3800);
+
+            // Warning sequence sub-steps
+            setTimeout(() => {
+                document.getElementById('warning-text-1').classList.remove('opacity-0');
+            }, 4600);
+
+            setTimeout(() => {
+                document.getElementById('warning-text-2').classList.remove('opacity-0');
+            }, 5600);
+
+            setTimeout(() => {
+                const photoWrapper = document.getElementById('dramatic-photo-wrapper');
+                photoWrapper.classList.remove('opacity-0', 'scale-50');
+                photoWrapper.classList.add('opacity-100', 'scale-100', 'animate-pulse');
+            }, 6800);
+
+            // Step 3: Happy Best Friend day Final reveal pause
+            setTimeout(() => {
+                document.getElementById('warning-text-1').classList.add('hidden');
+                document.getElementById('warning-text-2').classList.add('hidden');
+                document.getElementById('dramatic-photo-wrapper').classList.add('hidden');
+                
+                const celebrateText = document.getElementById('celebrate-text');
+                celebrateText.classList.remove('hidden');
+                celebrateText.classList.remove('scale-70');
+                celebrateText.classList.add('scale-100', 'animate-bounce');
+                
+                // Pop standard burst confetti
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }, 9500);
+
+            // Clean shut down of intro
+            setTimeout(() => {
+                const overlay = document.getElementById('intro-overlay');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'auto';
+                initializePolaroidShow();
+            }, 12000);
+        });
+
+
+        // --- HERO LIGHT TRACKER ---
+        const spotlight = document.getElementById('spotlight');
+        window.addEventListener('mousemove', (e) => {
+            if(spotlight) {
+                const x = e.clientX - 200;
+                const y = e.clientY - 200 + window.scrollY;
+                spotlight.style.left = `${x}px`;
+                spotlight.style.top = `${y}px`;
+                spotlight.style.opacity = '1';
+            }
+        });
+
+
+        // --- POLAROID ARCHIVE SLIDESHOW CONTROLLER ---
+        let currentPolaroidIndex = 0;
+        const polaroidContainer = document.getElementById('polaroid-container');
+
+        function getRandomCaption() {
+            return captions[Math.floor(Math.random() * captions.length)];
+        }
+
+        function createPolaroidCard(imgSrc, index) {
+            const card = document.createElement('div');
+            // Mixing Tailwinds transition metrics directly to force strict sequence handling
+            card.className = `absolute bg-white text-black p-4 pb-8 rounded-sm shadow-2xl max-w-xs transform transition-all duration-1000 ease-in-out opacity-0 scale-75 translate-y-12 pointer-events-none z-10 polaroid-float`;
+            card.style.transform = `rotate(${(Math.random() * 12 - 6).toFixed(1)}deg)`;
+            
+            card.innerHTML = `
+                <div class="relative overflow-hidden bg-gray-200 rounded-sm shadow-inner aspect-square mb-4">
+                    <img src="${imgSrc}" alt="Memory Record" class="w-full h-full object-cover">
+                </div>
+                <div class="text-center font-semibold text-xl tracking-tight handwritten text-gray-800 px-2">
+                    ${getRandomCaption()}
+                </div>
+                <div class="absolute inset-0 pointer-events-none overflow-hidden particle-container"></div>
+            `;
+            return card;
+        }
+
+        function spawnCardParticles(container) {
+            const symbols = ['❤️', '✨', '🎈', '⭐', '🌸'];
+            for(let i = 0; i < 8; i++) {
+                const p = document.createElement('span');
+                p.className = 'particle text-sm';
+                p.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                p.style.left = `${Math.random() * 100}%`;
+                p.style.top = `${60 + Math.random() * 40}%`;
+                p.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(p);
+            }
+        }
+
+        function renderNextPolaroid() {
+            // Clean up existing card asset arrays
+            polaroidContainer.innerHTML = '';
+            
+            const targetImg = memories[currentPolaroidIndex];
+            const activeCard = createPolaroidCard(targetImg, currentPolaroidIndex);
+            polaroidContainer.appendChild(activeCard);
+
+            // Trigger Entry Transition (Fade + Zoom + Slide combined)
+            setTimeout(() => {
+                activeCard.classList.remove('opacity-0', 'scale-75', 'translate-y-12');
+                activeCard.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+                const particleBox = activeCard.querySelector('.particle-container');
+                spawnCardParticles(particleBox);
+            }, 50);
+
+            // Setup rotating step indexing
+            currentPolaroidIndex = (currentPolaroidIndex + 1) % memories.length;
+        }
+
+        function initializePolaroidShow() {
+            renderNextPolaroid();
+            setInterval(renderNextPolaroid, 4500); // 4.5 Seconds rotation tracking
+        }
+
+
+        // --- MID-SCROLL SURPRISE TRIGGERS ---
+        let surpriseTriggered = false;
+        const surpriseModal = document.getElementById('surprise-modal');
+        const closeSurpriseBtn = document.getElementById('close-surprise');
+
+        window.addEventListener('scroll', () => {
+            const scrollTotal = document.documentElement.scrollHeight - window.innerHeight;
+            if (scrollTotal > 0) {
+                const scrollPercentage = (window.scrollY / scrollTotal) * 100;
+                
+                if (scrollPercentage >= 50 && !surpriseTriggered) {
+                    surpriseTriggered = true;
+                    document.body.style.overflow = 'hidden'; // Lock focus
+                    surpriseModal.classList.remove('opacity-0', 'pointer-events-none', 'scale-95');
+                    surpriseModal.classList.add('opacity-100', 'pointer-events-none-none', 'scale-100');
+                    // Add targeted custom styling correction to allow clicks cleanly
+                    surpriseModal.style.pointerEvents = 'auto';
+                }
+            }
+        });
+
+        closeSurpriseBtn.addEventListener('click', () => {
+            surpriseModal.classList.add('opacity-0', 'pointer-events-none', 'scale-95');
+            surpriseModal.style.pointerEvents = 'none';
+            document.body.style.overflow = 'auto'; // Unlock view
+        });
+
+
+        // --- FINAL ENDING EFFECTS CONTROLLER ---
+        // Generates atmospheric fireflies and hearts elements around ending block dynamically
+        function setupEndingAtmosphere() {
+            const ambientBox = document.getElementById('ending-particles');
+            const items = ['❤️', '✨', '🔥', '☁️'];
+            
+            setInterval(() => {
+                if(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 400) {
+                    const drop = document.createElement('span');
+                    drop.className = 'absolute text-xs opacity-0 pointer-events-none transition-all duration-[4000ms] ease-out';
+                    drop.innerText = items[Math.floor(Math.random() * items.length)];
+                    drop.style.left = `${Math.random() * 100}%`;
+                    drop.style.top = `${80 + Math.random() * 20}%`;
+                    ambientBox.appendChild(drop);
+
+                    setTimeout(() => {
+                        drop.style.transform = `translateY(-150px) translateX(${(Math.random()*40 - 20)}px) scale(1.5)`;
+                        drop.style.opacity = '0.7';
+                    }, 50);
+
+                    setTimeout(() => { drop.remove(); }, 4000);
+                }
+            }, 300);
+        }
+        setupEndingAtmosphere();
+
+        // Infinite loop confetti triggers on lower boundary tracking
+        let loopConfetti = true;
+        function continuousCelebration() {
+            if(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 200) {
+                confetti({
+                    particleCount: 2,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 }
+                });
+                confetti({
+                    particleCount: 2,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 }
+                });
+            }
+            setTimeout(() => { requestAnimationFrame(continuousCelebration); }, 150);
+        }
+        continuousCelebration();
+
+        // Replay application logic execution
+        document.getElementById('replay-btn').addEventListener('click', () => {
+            surpriseTriggered = false; // reset scroll tracking boundary flag
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            
+            const overlay = document.getElementById('intro-overlay');
+            // Reset node presentation visibility fields
+            document.getElementById('scan-stage').classList.remove('hidden');
+            document.getElementById('ai-stats').classList.add('hidden');
+            document.getElementById('reveal-stage').classList.add('hidden');
+            document.getElementById('celebrate-text').classList.add('hidden');
+            
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'hidden';
+            
+            // Re-fire manual mount call simulation sequence loop
+            setTimeout(() => {
+                document.getElementById('ai-stats').classList.remove('hidden');
+            }, 1000);
+            setTimeout(() => {
+                document.getElementById('scan-stage').classList.add('hidden');
+                document.getElementById('reveal-stage').classList.remove('hidden');
+            }, 3000);
+            setTimeout(() => {
+                document.getElementById('warning-text-1').classList.remove('opacity-0');
+            }, 3800);
+            setTimeout(() => {
+                document.getElementById('warning-text-2').classList.remove('opacity-0');
+            }, 4600);
+            setTimeout(() => {
+                const photoWrapper = document.getElementById('dramatic-photo-wrapper');
+                photoWrapper.classList.remove('opacity-0', 'scale-50');
+            }, 5400);
+            setTimeout(() => {
+                document.getElementById('warning-text-1').classList.add('hidden');
+                document.getElementById('warning-text-2').classList.add('hidden');
+                document.getElementById('dramatic-photo-wrapper').classList.add('hidden');
+                document.getElementById('celebrate-text').classList.remove('hidden');
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }, 7500);
+            setTimeout(() => {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'auto';
+            }, 9500);
+        });
+    </script>
+</body>
+</html>
